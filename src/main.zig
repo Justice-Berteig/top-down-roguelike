@@ -19,16 +19,20 @@ pub fn main() !void {
     defer rl.closeWindow();
 
     rl.setTargetFPS(60);
+    rl.hideCursor();
 
 
     var player: Player = Player{ .x = 50, .y = 50 };
     const playerTexture: rl.Texture2D = rl.loadTexture("resources/lil_guy.png") catch unreachable;
     defer rl.unloadTexture(playerTexture);
 
+    const cursorTexture: rl.Texture2D = rl.loadTexture("resources/cursor.png") catch unreachable;
+    defer rl.unloadTexture(cursorTexture);
+
 
     while (!rl.windowShouldClose()) {
         tick(&player);
-        draw(&player, &playerTexture);
+        draw(&player, &playerTexture, &cursorTexture);
     }
 }
 
@@ -41,14 +45,14 @@ fn tick(player: *Player) void {
 }
 
 
-fn draw(player: *Player, texture: *const rl.Texture2D) void {
+fn draw(player: *Player, playerTexture: *const rl.Texture2D, cursorTexture: *const rl.Texture2D) void {
     rl.beginDrawing();
     defer rl.endDrawing();
 
     rl.clearBackground(.white);
 
     rl.drawTexturePro(
-        texture.*,
+        playerTexture.*,
         rl.Rectangle.init(0, 0, 16, 16),
         rl.Rectangle.init(player.x, player.y, 16 * cameraScale, 16 * cameraScale),
         rl.Vector2.init(0, 0),
@@ -57,5 +61,17 @@ fn draw(player: *Player, texture: *const rl.Texture2D) void {
     );
 
     const mousePos: rl.Vector2 = rl.getMousePosition();
+    const cursorPos: rl.Vector2 = rl.Vector2.init(
+        mousePos.x - (@as(f32, @floatFromInt(@divTrunc(cursorTexture.width , 2))) * cameraScale),
+        mousePos.y - (@as(f32, @floatFromInt(@divTrunc(cursorTexture.height, 2))) * cameraScale)
+    );
     rl.drawRectangle(@round(mousePos.x), @round(mousePos.y), 1 * cameraScale, 1 * cameraScale, rl.Color.red);
+    rl.drawTexturePro(
+        cursorTexture.*,
+        rl.Rectangle.init(0, 0, 16, 16),
+        rl.Rectangle.init(cursorPos.x, cursorPos.y, 16 * cameraScale, 16 * cameraScale),
+        rl.Vector2.init(0, 0),
+        0.0,
+        rl.Color.white
+    );
 }
