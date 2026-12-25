@@ -1,0 +1,61 @@
+const std = @import("std");
+
+const rl = @import("raylib");
+
+
+const cameraScale: f32 = 5;
+
+const Player = struct{
+    x: f32,
+    y: f32,
+};
+
+
+pub fn main() !void {
+    const screenWidth  = 700;
+    const screenHeight = 700;
+
+    rl.initWindow(screenWidth, screenHeight, "Top Down Roguelike");
+    defer rl.closeWindow();
+
+    rl.setTargetFPS(60);
+
+
+    var player: Player = Player{ .x = 50, .y = 50 };
+    const playerTexture: rl.Texture2D = rl.loadTexture("resources/lil_guy.png") catch unreachable;
+    defer rl.unloadTexture(playerTexture);
+
+
+    while (!rl.windowShouldClose()) {
+        tick(&player);
+        draw(&player, &playerTexture);
+    }
+}
+
+
+fn tick(player: *Player) void {
+    if(rl.isKeyDown(rl.KeyboardKey.w)) player.y -= 5;
+    if(rl.isKeyDown(rl.KeyboardKey.s)) player.y += 5;
+    if(rl.isKeyDown(rl.KeyboardKey.a)) player.x -= 5;
+    if(rl.isKeyDown(rl.KeyboardKey.d)) player.x += 5;
+}
+
+
+fn draw(player: *Player, texture: *const rl.Texture2D) void {
+    rl.beginDrawing();
+    defer rl.endDrawing();
+
+    rl.clearBackground(.white);
+
+    rl.drawTexturePro(
+        texture.*,
+        rl.Rectangle.init(0, 0, 16, 16),
+        rl.Rectangle.init(player.x, player.y, 16 * cameraScale, 16 * cameraScale),
+        rl.Vector2.init(0, 0),
+        0.0,
+        rl.Color.white
+    );
+
+    const mousePos: rl.Vector2 = rl.getMousePosition();
+    rl.drawRectangle(@round(mousePos.x), @round(mousePos.y), 1 * cameraScale, 1 * cameraScale, rl.Color.red);
+}
