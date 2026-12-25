@@ -46,7 +46,7 @@ pub fn build(b: *std.Build) !void {
             .optimize = optimize,
             .flags = emcc_flags,
             .settings = emcc_settings,
-            .shell_file_path = raylib_dep.builder.dependency("raylib", .{}).path("src/shell.html"),
+            .shell_file_path = b.path("template.html"),
             .install_dir = install_dir,
             .preload_paths = &.{.{ .src_path = b.path("resources"), .virtual_path = "resources" }},
             .out_file_name = html_filename,
