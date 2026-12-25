@@ -2,6 +2,9 @@ const std = @import("std");
 
 const rl = @import("raylib");
 
+const pathForTexture = @import("resources.zig").pathForTexture;
+const Texture = @import("resources.zig").Texture;
+
 
 const cameraScale: f32 = 5;
 
@@ -21,12 +24,14 @@ pub fn main() !void {
     rl.setTargetFPS(60);
     rl.hideCursor();
 
+    std.debug.print("Enum value: {}", .{@intFromEnum(Texture.cursor)});
+
 
     var player: Player = Player{ .x = 50, .y = 50 };
-    const playerTexture: rl.Texture2D = rl.loadTexture("resources/lil_guy.png") catch unreachable;
+    const playerTexture: rl.Texture2D = rl.loadTexture(pathForTexture(Texture.lil_guy)) catch unreachable;
     defer rl.unloadTexture(playerTexture);
 
-    const cursorTexture: rl.Texture2D = rl.loadTexture("resources/cursor.png") catch unreachable;
+    const cursorTexture: rl.Texture2D = rl.loadTexture(pathForTexture(Texture.cursor)) catch unreachable;
     defer rl.unloadTexture(cursorTexture);
 
 
