@@ -4,6 +4,7 @@ const rl = @import("raylib");
 
 const pathForTexture = @import("resources.zig").pathForTexture;
 const Texture = @import("resources.zig").Texture;
+const ur = @import("unaligned-rectangle.zig");
 
 
 const cameraScale: f32 = 5;
@@ -12,62 +13,6 @@ const Player = struct{
     x: f32,
     y: f32,
 };
-
-
-const UnalignedRect = struct{
-    p1: rl.Vector2,
-    p2: rl.Vector2,
-    p3: rl.Vector2,
-    p4: rl.Vector2,
-};
-
-
-fn vecAdd(v1: rl.Vector2, v2: rl.Vector2) rl.Vector2 {
-    return rl.Vector2.init(v1.x + v2.x, v1.y + v2.y);
-}
-
-fn vecSub(v1: rl.Vector2, v2: rl.Vector2) rl.Vector2 {
-    return rl.Vector2.init(v1.x - v2.x, v1.y - v2.y);
-}
-
-
-fn moveUnalignedRectangle(rect: *UnalignedRect, movement: rl.Vector2) void {
-    rect.p1 = vecAdd(rect.p1, movement);
-    rect.p2 = vecAdd(rect.p2, movement);
-    rect.p3 = vecAdd(rect.p3, movement);
-    rect.p4 = vecAdd(rect.p4, movement);
-}
-
-
-fn rotateUnalignedRectangle(rect: *UnalignedRect, rotation: f32) void {
-    // Find center of rectangle.
-    const center: rl.Vector2 = rl.Vector2.init(
-        (rect.p1.x + rect.p3.x) / 2,
-        (rect.p1.y + rect.p3.y) / 2,
-    );
-
-    // Rotate each point around center.
-    var points: [4]rl.Vector2 = [4]rl.Vector2{
-        vecSub(rect.p1, center),
-        vecSub(rect.p2, center),
-        vecSub(rect.p3, center),
-        vecSub(rect.p4, center),
-    };
-    for(&points) |*point| {
-        const lengthFromOrigin: f32 = std.math.sqrt(std.math.pow(f32, point.x, 2) + std.math.pow(f32, point.y, 2));
-        var angle: f32 = std.math.asin(point.y / lengthFromOrigin);
-        if(point.x < 0) {
-            angle = std.math.pi - angle;
-        }
-        point.x = std.math.cos(angle + rotation) * lengthFromOrigin;
-        point.y = std.math.sin(angle + rotation) * lengthFromOrigin;
-    }
-
-    rect.p1 = vecAdd(points[0], center);
-    rect.p2 = vecAdd(points[1], center);
-    rect.p3 = vecAdd(points[2], center);
-    rect.p4 = vecAdd(points[3], center);
-}
 
 
 pub fn main() !void {
@@ -90,11 +35,11 @@ pub fn main() !void {
     const cursorTexture: rl.Texture2D = rl.loadTexture(pathForTexture(Texture.cursor)) catch unreachable;
     defer rl.unloadTexture(cursorTexture);
 
-    var unalignedRectangle: UnalignedRect = UnalignedRect{
-        .p1 = rl.Vector2.init(200, 200),
+    var unalignedRectangle: ur.UnalignedRect = ur.UnalignedRect{
+        .p1 = rl.Vector2.init(120, 200),
         .p2 = rl.Vector2.init(300, 200),
         .p3 = rl.Vector2.init(300, 300),
-        .p4 = rl.Vector2.init(200, 300),
+        .p4 = rl.Vector2.init(120, 300),
     };
 
 
@@ -105,23 +50,24 @@ pub fn main() !void {
 }
 
 
-fn tick(player: *Player, unalignedRectangle: *UnalignedRect) void {
-    if(rl.isKeyDown(rl.KeyboardKey.w)) player.y -= 2;
-    if(rl.isKeyDown(rl.KeyboardKey.s)) player.y += 2;
-    if(rl.isKeyDown(rl.KeyboardKey.a)) player.x -= 2;
-    if(rl.isKeyDown(rl.KeyboardKey.d)) player.x += 2;
+fn tick(player: *Player, unalignedRectangle: *ur.UnalignedRect) void {
+    _ = player;
+    // if(rl.isKeyDown(rl.KeyboardKey.w)) player.y -= 2;
+    // if(rl.isKeyDown(rl.KeyboardKey.s)) player.y += 2;
+    // if(rl.isKeyDown(rl.KeyboardKey.a)) player.x -= 2;
+    // if(rl.isKeyDown(rl.KeyboardKey.d)) player.x += 2;
 
-    if(rl.isKeyDown(rl.KeyboardKey.w)) moveUnalignedRectangle(unalignedRectangle, rl.Vector2.init(0, -5));
-    if(rl.isKeyDown(rl.KeyboardKey.s)) moveUnalignedRectangle(unalignedRectangle, rl.Vector2.init(0, 5));
-    if(rl.isKeyDown(rl.KeyboardKey.a)) moveUnalignedRectangle(unalignedRectangle, rl.Vector2.init(-5, 0));
-    if(rl.isKeyDown(rl.KeyboardKey.d)) moveUnalignedRectangle(unalignedRectangle, rl.Vector2.init(5, 0));
+    if(rl.isKeyDown(rl.KeyboardKey.w)) ur.moveUnalignedRectangle(unalignedRectangle, rl.Vector2.init(0, -5));
+    if(rl.isKeyDown(rl.KeyboardKey.s)) ur.moveUnalignedRectangle(unalignedRectangle, rl.Vector2.init(0, 5));
+    if(rl.isKeyDown(rl.KeyboardKey.a)) ur.moveUnalignedRectangle(unalignedRectangle, rl.Vector2.init(-5, 0));
+    if(rl.isKeyDown(rl.KeyboardKey.d)) ur.moveUnalignedRectangle(unalignedRectangle, rl.Vector2.init(5, 0));
  
-    if(rl.isKeyDown(rl.KeyboardKey.q)) rotateUnalignedRectangle(unalignedRectangle, -0.1);
-    if(rl.isKeyDown(rl.KeyboardKey.e)) rotateUnalignedRectangle(unalignedRectangle, 0.1);
+    if(rl.isKeyDown(rl.KeyboardKey.q)) ur.rotateUnalignedRectangle(unalignedRectangle, -0.01);
+    if(rl.isKeyDown(rl.KeyboardKey.e)) ur.rotateUnalignedRectangle(unalignedRectangle, 0.01);
 }
 
 
-fn draw(player: *Player, playerTexture: *const rl.Texture2D, cursorTexture: *const rl.Texture2D, unalignedRectangle: *UnalignedRect) void {
+fn draw(player: *Player, playerTexture: *const rl.Texture2D, cursorTexture: *const rl.Texture2D, unalignedRectangle: *ur.UnalignedRect) void {
     rl.beginDrawing();
     defer rl.endDrawing();
 
