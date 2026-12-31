@@ -82,15 +82,7 @@ fn draw(player: *Player, playerTexture: *const rl.Texture2D, cursorTexture: *con
         rl.Color.white
     );
 
-    rl.drawLineV(unalignedRectangle.p1, unalignedRectangle.p2, rl.Color.blue);
-    rl.drawLineV(unalignedRectangle.p2, unalignedRectangle.p3, rl.Color.blue);
-    rl.drawLineV(unalignedRectangle.p3, unalignedRectangle.p4, rl.Color.blue);
-    rl.drawLineV(unalignedRectangle.p4, unalignedRectangle.p1, rl.Color.blue);
-    const center: rl.Vector2 = rl.Vector2.init(
-        (unalignedRectangle.p1.x + unalignedRectangle.p3.x) / 2,
-        (unalignedRectangle.p1.y + unalignedRectangle.p3.y) / 2,
-    );
-    rl.drawRectangle(@round(center.x), @round(center.y), 1, 1, rl.Color.red);
+    ur.drawUnalignedRectangle(unalignedRectangle, rl.Color.blue);
 
     const mousePos: rl.Vector2 = rl.getMousePosition();
     const cursorPos: rl.Vector2 = rl.Vector2.init(

@@ -50,3 +50,22 @@ pub fn rotateUnalignedRectangle(rect: *UnalignedRect, rotation: f32) void {
     rect.p3 = util.vecAdd(points[2], center);
     rect.p4 = util.vecAdd(points[3], center);
 }
+
+
+pub fn drawUnalignedRectangle(
+    rect  : *UnalignedRect,
+    colour: rl.Color
+) void {
+    rl.drawLineV(rect.p1, rect.p2, colour);
+    rl.drawLineV(rect.p2, rect.p3, colour);
+    rl.drawLineV(rect.p3, rect.p4, colour);
+    rl.drawLineV(rect.p4, rect.p1, colour);
+    const center: rl.Vector2 = rl.Vector2.init(
+        (rect.p1.x + rect.p3.x) / 2,
+        (rect.p1.y + rect.p3.y) / 2,
+    );
+    rl.drawLineV(center, rect.p1, colour);
+    rl.drawLineV(center, rect.p2, colour);
+    rl.drawLineV(center, rect.p3, colour);
+    rl.drawLineV(center, rect.p4, colour);
+}
