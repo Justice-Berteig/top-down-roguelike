@@ -57,10 +57,10 @@ fn tick(player: *Player, unalignedRectangle: *ur.UnalignedRect) void {
     // if(rl.isKeyDown(rl.KeyboardKey.a)) player.x -= 2;
     // if(rl.isKeyDown(rl.KeyboardKey.d)) player.x += 2;
 
-    if(rl.isKeyDown(rl.KeyboardKey.w)) ur.moveUnalignedRectangle(unalignedRectangle, rl.Vector2.init(0, -5));
-    if(rl.isKeyDown(rl.KeyboardKey.s)) ur.moveUnalignedRectangle(unalignedRectangle, rl.Vector2.init(0, 5));
-    if(rl.isKeyDown(rl.KeyboardKey.a)) ur.moveUnalignedRectangle(unalignedRectangle, rl.Vector2.init(-5, 0));
-    if(rl.isKeyDown(rl.KeyboardKey.d)) ur.moveUnalignedRectangle(unalignedRectangle, rl.Vector2.init(5, 0));
+    if(rl.isKeyDown(rl.KeyboardKey.w)) ur.moveUnalignedRectangle(unalignedRectangle, rl.Vector2.init(0, -1));
+    if(rl.isKeyDown(rl.KeyboardKey.s)) ur.moveUnalignedRectangle(unalignedRectangle, rl.Vector2.init(0, 1));
+    if(rl.isKeyDown(rl.KeyboardKey.a)) ur.moveUnalignedRectangle(unalignedRectangle, rl.Vector2.init(-1, 0));
+    if(rl.isKeyDown(rl.KeyboardKey.d)) ur.moveUnalignedRectangle(unalignedRectangle, rl.Vector2.init(1, 0));
  
     if(rl.isKeyDown(rl.KeyboardKey.q)) ur.rotateUnalignedRectangle(unalignedRectangle, -0.01);
     if(rl.isKeyDown(rl.KeyboardKey.e)) ur.rotateUnalignedRectangle(unalignedRectangle, 0.01);
@@ -82,7 +82,17 @@ fn draw(player: *Player, playerTexture: *const rl.Texture2D, cursorTexture: *con
         rl.Color.white
     );
 
-    ur.drawUnalignedRectangle(unalignedRectangle, rl.Color.blue);
+
+    const aaRect: rl.Rectangle = rl.Rectangle.init(400, 300, 150, 200);
+    const inter: bool = ur.isIntersecting(unalignedRectangle, &aaRect);
+
+    rl.drawRectangleRec(aaRect, rl.Color.green);
+    if(inter) {
+        ur.drawUnalignedRectangle(unalignedRectangle, rl.Color.red);
+    }
+    else {
+        ur.drawUnalignedRectangle(unalignedRectangle, rl.Color.blue);
+    }
 
     const mousePos: rl.Vector2 = rl.getMousePosition();
     const cursorPos: rl.Vector2 = rl.Vector2.init(
